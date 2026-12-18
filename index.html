@@ -68,6 +68,8 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 <footer><div class="container footer-row"><div><div class="footer-brand">ELIS WEB STUDIO</div><div>طراحی وب‌سایت برای ایده‌های بزرگ</div></div><div>© <span id="year"></span> ELIS WEB STUDIO · تمامی حقوق محفوظ است.</div></div></footer>
 <div class="modal" id="templateModal" role="dialog" aria-modal="true"><div class="modal-card"><div class="modal-head"><h3 id="modalTitle">قالب</h3><button class="close" id="modalClose" aria-label="بستن">×</button></div><p id="modalDescription"></p><div class="field"><label for="modalName">نام شما</label><input id="modalName" placeholder="نام و نام خانوادگی"></div><div class="field"><label for="modalContact">شماره تماس</label><input id="modalContact" inputmode="tel" placeholder="09xxxxxxxxx"></div><button class="btn primary" style="width:100%" id="templateOrder">درخواست این قالب</button><p class="sms-note">با انتخاب این گزینه، پیامک آماده می‌شود و ارسال با تأیید شماست.</p></div></div>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
 <script>
 const templates=[
 {id:'shop',category:'shop',name:'فروشگاه نوا',tag:'فروشگاهی',price:'از ۲٬۹۰۰٬۰۰۰',desc:'ویترین محصولات، دسته‌بندی، معرفی برند و مسیر ثبت سفارش.',style:'shop'},
