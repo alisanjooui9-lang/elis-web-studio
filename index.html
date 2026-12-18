@@ -71,7 +71,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script>
-const templates=[
+let templates=[
 {id:'shop',category:'shop',name:'فروشگاه نوا',tag:'فروشگاهی',price:'از ۲٬۹۰۰٬۰۰۰',desc:'ویترین محصولات، دسته‌بندی، معرفی برند و مسیر ثبت سفارش.',style:'shop'},
 {id:'company',category:'company',name:'شرکت آرتا',tag:'شرکتی',price:'از ۲٬۵۰۰٬۰۰۰',desc:'معرفی خدمات، درباره ما، نمونه‌کارها و راه‌های ارتباطی.',style:'agency'},
 {id:'restaurant',category:'restaurant',name:'کافه دارچین',tag:'رستورانی',price:'از ۲٬۲۰۰٬۰۰۰',desc:'معرفی منو، فضای رستوران، اطلاعات تماس و ثبت درخواست.',style:'restaurant'},
@@ -79,10 +79,26 @@ const templates=[
 {id:'personal',category:'personal',name:'پورتفولیو مینیمال',tag:'شخصی',price:'از ۱٬۸۰۰٬۰۰۰',desc:'رزومه، مهارت‌ها، گالری پروژه‌ها و راه ارتباطی.',style:'personal'},
 {id:'shop2',category:'shop',name:'مارکت سبز',tag:'فروشگاهی',price:'از ۳٬۱۰۰٬۰۰۰',desc:'چیدمان مناسب محصولات خوراکی و کالاهای روزمره.',style:'shop'}
 ];
+const categoryMeta={shop:['فروشگاهی','shop'],company:['شرکتی','agency'],restaurant:['رستورانی','restaurant'],education:['آموزشی','education'],personal:['شخصی','personal']};
+async function loadPublicTemplates(){
+ try{
+  const cfg=window.ELIS_SUPABASE_CONFIG||{};
+  if(!cfg.url||!cfg.anonKey||!window.supabase)return;
+  const db=window.supabase.createClient(cfg.url,cfg.anonKey);
+  const {data,error}=await db.from('templates').select('id,name,category,description,price_label,active,sort_order').eq('active',true).order('sort_order',{ascending:true});
+  if(error)throw error;
+  if(Array.isArray(data)&&data.length){
+   templates=data.map(t=>{const m=categoryMeta[t.category]||['سایر','agency'];return {id:t.id,category:t.category,name:t.name,tag:m[0],price:t.price_label||'تماس بگیرید',desc:t.description||'',style:m[1]};});
+   renderTemplates(document.querySelector('.chip.active')?.dataset.filter||'all');
+  }
+ }catch(e){console.warn('Templates database load failed; showing built-in samples.',e);}
+}
+
 let selectedTemplate=null;
 const grid=document.getElementById('templateGrid');
 function renderTemplates(filter='all'){grid.innerHTML='';templates.filter(t=>filter==='all'||t.category===filter).forEach(t=>{const card=document.createElement('article');card.className='template-card';card.innerHTML=`<div class="preview ${t.style}"><div class="browser"><div class="browser-bar"><i></i><i></i><i></i></div><div class="mock-nav">ELIS <span><i>HOME</i><i>ABOUT</i><i>CONTACT</i></span></div><div class="mock-hero"><b>${t.name}</b><small>طراحی شده برای کسب‌وکار شما</small></div><div class="mock-cards"><i></i><i></i><i></i></div></div></div><div class="template-info"><div class="template-top"><h3>${t.name}</h3><span class="tag">${t.tag}</span></div><p>${t.desc}</p><div class="template-bottom"><span class="price">${t.price} <small>تومان</small></span><button class="mini-btn" data-template="${t.id}">جزئیات و سفارش</button></div></div>`;grid.appendChild(card)});}
 renderTemplates();
+loadPublicTemplates();
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderTemplates(b.dataset.filter)});
 const modal=document.getElementById('templateModal');
 grid.addEventListener('click',e=>{const b=e.target.closest('[data-template]');if(!b)return;selectedTemplate=templates.find(t=>t.id===b.dataset.template);document.getElementById('modalTitle').textContent=selectedTemplate.name;document.getElementById('modalDescription').textContent=selectedTemplate.desc+' قیمت پایه پیشنهادی: '+selectedTemplate.price+' تومان. هزینه نهایی پس از هماهنگی مشخص می‌شود.';modal.classList.add('open')});
